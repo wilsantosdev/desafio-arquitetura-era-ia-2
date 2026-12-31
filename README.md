@@ -116,8 +116,8 @@ O relatório JSON gravado em `evals/reports/latest.json` registra `generated_at`
 
 ### Execuções no GitHub Actions (`.github/workflows/quality-gate.yml`)
 
-- **Execução aprovada na `main`:** *(será preenchido após merge do PR #2 na `main`)*
-- **Execução reprovada por regressão intencional (reversão da correção do INC-01):** *(será preenchido após execução do PR #3)*
+- **Execução aprovada na `main`:** [Quality Gate #53020662158 (success)](https://github.com/wilsantosdev/desafio-arquitetura-era-ia-2/actions/runs/53020662158)
+- **Execução reprovada por regressão intencional (PR #3 — reversão do filtro de `tenant_id` no `semantic_cache` / INC-01):** [Quality Gate #53020911414 (failure)](https://github.com/wilsantosdev/desafio-arquitetura-era-ia-2/actions/runs/53020911414)
 
 ---
 
