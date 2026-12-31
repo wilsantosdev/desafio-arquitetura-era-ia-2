@@ -1,0 +1,55 @@
+name: Quality Gate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install app dependencies for unit tests
+        run: pip install --no-cache-dir -r app/requirements.txt
+
+      - name: Run unit tests
+        run: |
+          PYTHONPATH=app python3 -m unittest discover -s app/tests -v
+          python3 -m unittest discover -s evals -p "test_*.py" -v
+
+      - name: Prepare environment file
+        run: cp .env.example .env
+
+      - name: Start stack with clean state
+        run: docker compose down -v && docker compose up -d --build --wait
+
+      - name: Verify health endpoint
+        run: curl -sf http://localhost:8000/health
+
+      - name: Run paired quality gate
+        run: python3 evals/gate.py
+
+      - name: Upload evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: evals/reports/latest.json
+          if-no-files-found: ignore
+
+      - name: Collect container logs on failure
+        if: failure()
+        run: docker compose logs --tail=100
+
+      - name: Teardown stack
+        if: always()
+        run: docker compose down -v
